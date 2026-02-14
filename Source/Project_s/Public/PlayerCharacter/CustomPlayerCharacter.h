@@ -6,6 +6,12 @@
 #include "GameFramework/Pawn.h"
 #include "InputActionValue.h"
 #include "PlayerMoveState.h"
+
+#include "StateMachine/PlayerStateMachine.h"
+#include "States/IdleState.h"
+#include "States/WalkState.h"
+#include "States/SprintState.h"
+
 #include "CustomPlayerCharacter.generated.h"
 
 class UCapsuleComponent;
@@ -73,10 +79,22 @@ protected:
 	UPROPERTY(EditDefaultsOnly, Category = "Input")
 	TObjectPtr< UInputAction> IA_Sprint;
 
+	UPROPERTY(EditDefaultsOnly, Category = "Input")
+	TObjectPtr< UInputAction> IA_Look;
+
+	UFUNCTION()
+	void OnLook(const FInputActionValue& Value);
+
+	UFUNCTION()
 	void OnMove(const FInputActionValue& Value);
 
+	UFUNCTION()
+	void OnMoveEnd(const FInputActionValue& Value);
+
+	UFUNCTION()
 	void OnSprintStarted(const FInputActionValue& Value);
 
+	UFUNCTION()
 	void OnSprintStopped(const FInputActionValue& Value);
 
 
@@ -88,14 +106,14 @@ public:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "State Machine")
 	TObjectPtr<UPlayerStateMachine> StateMachine;
 
-	/*UPROPERTY(EditDefaultsOnly, Category = "State Machine")
+	UPROPERTY(VisibleAnywhere, Category = "State Machine")
 	TObjectPtr<UIdleState> IdleState;
 
-	UPROPERTY(EditDefaultsOnly, Category = "State Machine")
+	UPROPERTY(VisibleAnywhere, Category = "State Machine")
 	TObjectPtr<UWalkState> WalkState;
 
-	UPROPERTY(EditDefaultsOnly, Category = "State Machine")
-	TObjectPtr<USprintState> SprintState;*/
+	UPROPERTY(VisibleAnywhere, Category = "State Machine")
+	TObjectPtr<USprintState> SprintState;
 
 private:
 	UPROPERTY(EditAnywhere, Category = "Movement")
@@ -103,4 +121,29 @@ private:
 
 	UPROPERTY(EditAnywhere, Category = "Movement")
 	float SprintSpeed = 900.f;
+
+
+	UPROPERTY(EditAnywhere, Category = "Movement|Rotation")
+	bool bOrientRotationToMovement = true;
+
+	UPROPERTY(EditAnywhere, Category = "Movement|Rotation")
+	float RotationInterpSpeed = 10.f;
+
+	UPROPERTY(VisibleAnywhere, Category = "Input")
+	FVector2D MovementInput = FVector2D::ZeroVector;
+
+	UPROPERTY(VisibleAnywhere, Category = "Input")
+	bool bIsSprinting = false;
+
+public:
+	FVector2D GetMovementInput() const { return MovementInput; }
+	bool isMoving() const { 
+		return !MovementInput.IsNearlyZero(); }
+	bool isSprinting() const { return bIsSprinting; }
+
+	float getWalkSpeed() const { return WalkSpeed; }
+	float getSprintSpeed() const { return SprintSpeed; }
+
+
+	void SetMaxSpeed(float NewMaxSpeed);
 };

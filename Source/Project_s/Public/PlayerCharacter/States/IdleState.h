@@ -6,7 +6,6 @@
 #include "StateMachine/PlayerStateBase.h"
 #include "IdleState.generated.h"
 
-class ACustomPlayerCharacter;
 /**
  * 
  */
