@@ -31,6 +31,22 @@ void UFallState::Update(APlayerCharacter* PlayerCharacter, float DeltaTime)
 		return;
 	}
 
+	// Ledge Detection
+
+	FTransform Ledgelocation;
+
+	if (PlayerCharacter->CheckLedge(Ledgelocation))
+	{
+		PlayerCharacter->setLedgeGrabTransform(Ledgelocation);
+		if (PlayerCharacter->LedgeGrabState)
+		{
+			PlayerCharacter->StateMachine->ChangeState(PlayerCharacter->LedgeGrabState);
+			return;
+		}
+	}
+
+
+
 	if(moveComp->IsFalling())
 	{
 		return;

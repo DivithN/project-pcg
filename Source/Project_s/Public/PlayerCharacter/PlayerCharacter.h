@@ -16,6 +16,7 @@
 #include "States/JumpState.h"
 #include "States/FallState.h"
 #include "States/CoverState.h"
+#include "States/LedgeGrabState.h"
 
 
 #include "PlayerCharacter.generated.h"
@@ -38,6 +39,7 @@ class UCrouchState;
 class UJumpState;
 class UFallState;
 class UCoverState;
+class ULedgeGrabState;
 
 UCLASS()
 class PROJECT_S_API APlayerCharacter : public ACharacter
@@ -151,6 +153,9 @@ public:
 	UPROPERTY(VisibleAnywhere, Category = "State Machine")
 	TObjectPtr<UCoverState> CoverState;
 
+	UPROPERTY(VisibleAnywhere, Category = "State Machine")
+	TObjectPtr<ULedgeGrabState> LedgeGrabState;
+
 	UPROPERTY(VisibleAnywhere, Category = "Input")
 	FVector2D MovementInput = FVector2D::ZeroVector;
 
@@ -187,6 +192,17 @@ public:
 	UPROPERTY(EditAnywhere,BlueprintReadWrite)
 	bool bLerpToCover = false;
 
+	UFUNCTION(BlueprintImplementableEvent, Category = "Ledge")
+	void BP_LedgeGrabLerp(const FTransform& TargetTransform);
+
+	UFUNCTION(BlueprintImplementableEvent, Category = "Ledge")
+
+	void BP_LedgeGrabEnd();
+
+	bool bClimbUpFromLedge = false;
+
+	bool bLedgeJump = false;
+
 
 private:
 
@@ -209,6 +225,26 @@ private:
 	bool bIsCrouching = false;
 
 	bool bJumpRequested = false;
+
+
+	UPROPERTY(EditAnywhere, Category = "Movement")
+	float LedgeJumpSpeed = 600.f;
+
+	UPROPERTY(EditAnywhere, Category = "Movement")
+	float NormalJumpSpeed = 600.f;
+
+
+	//Ledge
+
+	FTransform LedgeGrabTransform;
+
+	bool bCanGrabLedge = true;
+
+	FTimerHandle LedgeCooldownHandle;
+
+
+
+
 
 
 
@@ -242,6 +278,24 @@ public:
 	void EnterCoverFromHit(const FHitResult& Hit);
 	void ExitCover();
 	void CoverMoveAlongWall(float AxisValue, float DeltaTime);
+
+	bool bIsLedgeGrabbing = false;
+	void StartLedgeGrabCooldown(float Seconds);
+	bool CanGrabLedge() const { return bCanGrabLedge; }
+
+	float GetLedgeJumpSpeed() const { return LedgeJumpSpeed; }
+
+	float GetNormalJumpSpeed() const { return NormalJumpSpeed; }
+
+
+
+public:
+	
+	bool CheckLedge(FTransform& LedgeTransform) const;
+
+	void setLedgeGrabTransform(const FTransform& NewTransform) { LedgeGrabTransform = NewTransform; }
+
+	FTransform getLedgeGrabTransform() const { return LedgeGrabTransform; }
 
 
 };

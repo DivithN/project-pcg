@@ -70,6 +70,7 @@ void APlayerCharacter::BeginPlay()
 	JumpState = NewObject<UJumpState>(this);
 	FallState = NewObject<UFallState>(this);
 	CoverState = NewObject<UCoverState>(this);
+	LedgeGrabState = NewObject<ULedgeGrabState>(this);
 
 	StateMachine->Init(this, IdleState);
 	
@@ -314,6 +315,92 @@ void APlayerCharacter::CoverMoveAlongWall(float AxisValue, float DeltaTime)
 		if (StateMachine && WalkState) StateMachine->ChangeState(WalkState);
 	}
 }
+
+void APlayerCharacter::StartLedgeGrabCooldown(float Seconds)
+{
+	bCanGrabLedge = false;
+	GetWorldTimerManager().ClearTimer(LedgeCooldownHandle);
+	GetWorldTimerManager().SetTimer(
+		LedgeCooldownHandle,
+		[this]() { bCanGrabLedge = true; },
+		Seconds,
+		false
+	);
+}
+
+bool APlayerCharacter::CheckLedge(FTransform& LedgeTransform) const
+{
+	if (!bCanGrabLedge) return false;
+
+    FHitResult WallHit;
+
+    FVector ActorLoc = GetActorLocation();
+    FVector Start = ActorLoc;
+    FVector End   = Start + GetActorForwardVector() * 100.f;
+
+    FCollisionQueryParams Params;
+    Params.AddIgnoredActor(this);
+
+    bool bHitWall = GetWorld()->LineTraceSingleByChannel(WallHit, Start, End, ECC_Visibility, Params);
+	DrawDebugLine(GetWorld(), Start, bHitWall ? WallHit.ImpactPoint : End, FColor::Blue, false, 10.f);
+    if (!bHitWall || !WallHit.bBlockingHit) return false;
+
+    FHitResult LedgeHit;
+
+    const FVector WallNormal = WallHit.ImpactNormal.GetSafeNormal();
+    const FVector WallPoint  = WallHit.ImpactPoint;
+
+    Start = WallPoint + FVector(0.f, 0.f, 100.f) - WallNormal * 20.f;
+    End   = Start - FVector(0.f, 0.f, 120.f);
+
+    bool bHitLedge = GetWorld()->LineTraceSingleByChannel(LedgeHit, Start, End, ECC_Visibility, Params);
+	DrawDebugLine(GetWorld(), Start, bHitLedge ? LedgeHit.ImpactPoint : End, FColor::Yellow, false, 10.f);
+
+	UE_LOG(LogTemp, Log, TEXT("Ledge hit impact normal: %s"), *LedgeHit.ImpactNormal.ToString());
+
+	FHitResult LedgeSurfaceHit;
+
+	Start = LedgeHit.ImpactPoint;
+	Start.Z += 10.f;
+	End = Start - WallNormal * 30.f;
+
+	bool bHitLedgeSurface = GetWorld()->LineTraceSingleByChannel(LedgeSurfaceHit, Start, End, ECC_Visibility, Params);
+
+	DrawDebugLine(GetWorld(), Start, bHitLedgeSurface ? LedgeSurfaceHit.ImpactPoint : End, FColor::Cyan, false, 10.f);
+
+	if(bHitLedgeSurface)
+		return false;
+
+    if (!bHitLedge || !LedgeHit.bBlockingHit) return false;
+
+	const bool bSameComponent = WallHit.GetComponent() == LedgeHit.GetComponent();
+	const bool bSameActor = WallHit.GetActor() == LedgeHit.GetActor();
+
+	if (!bSameComponent || !bSameActor)
+	{
+		return false;
+	}
+
+
+    FRotator HangRot = (-WallNormal).Rotation();
+    HangRot.Pitch = 0.f;
+    HangRot.Roll  = 0.f;
+
+    const float OffWall = 35.f;
+
+    const float DistToPlane = FVector::DotProduct(ActorLoc - WallPoint, WallNormal);
+    const float MoveDelta   = OffWall - DistToPlane;
+
+    FVector HangLocation = ActorLoc + WallNormal * MoveDelta;
+
+    HangLocation.Z = LedgeHit.ImpactPoint.Z;
+
+    LedgeTransform = FTransform(HangRot, HangLocation);
+
+    UE_LOG(LogTemp, Log, TEXT("Ledge found at location: %s"), *HangLocation.ToString());
+    return true;
+}
+
 
 float APlayerCharacter::GetCurrentVelocity() const
 {

@@ -13,4 +13,5 @@ enum class EPlayerState : uint8
 	Falling UMETA(DisplayName = "Falling"),
 	Crouching UMETA(DisplayName = "Crouching"),
 	InCover UMETA(DisplayName = "In Cover"),
+	LedgeGrabbing UMETA(DisplayName = "Ledge Grabbing"),
 };

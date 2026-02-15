@@ -12,7 +12,26 @@ void UJumpState::Enter(APlayerCharacter* PlayerCharacter)
 		return;
 	}
 	PlayerCharacter->CurrentPlayerState = EPlayerState::Jump;
-	PlayerCharacter->Jump();
+
+	UCharacterMovementComponent* Move = PlayerCharacter->GetCharacterMovement();
+	if (!Move) return;
+
+
+
+	if(PlayerCharacter->bLedgeJump)
+	{
+		PlayerCharacter->StartLedgeGrabCooldown(1.f);
+		PlayerCharacter->LaunchCharacter(FVector(0.f, 0.f, PlayerCharacter->GetLedgeJumpSpeed()), false, true);
+		PlayerCharacter->bLedgeJump = false;
+	}
+	else
+	{
+		PlayerCharacter->StartLedgeGrabCooldown(0.3f);
+		PlayerCharacter->Jump();
+	}
+
+
+
 
 }
 
