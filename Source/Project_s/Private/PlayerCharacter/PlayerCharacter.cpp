@@ -40,6 +40,7 @@ APlayerCharacter::APlayerCharacter()
 		MoveComp->RotationRate = FRotator(0.f, 540.f, 0.f);
 		MoveComp->bUseControllerDesiredRotation = false;
 		MoveComp->GetNavAgentPropertiesRef().bCanCrouch = true;
+		MoveComp->bCanWalkOffLedges = true;
 	}
 
 
@@ -191,12 +192,12 @@ void APlayerCharacter::OnCrouchStop(const FInputActionValue& Value)
 
 void APlayerCharacter::OnCoverPressed(const FInputActionValue& Value)
 {
-	bCoverRequested = true;
+	bCoverRequested = !bCoverRequested;
 }
 
 void APlayerCharacter::OnCoverReleased(const FInputActionValue& Value)
 {
-	bCoverRequested = false;
+	//bCoverRequested = false;
 }
 
 void APlayerCharacter::SetMaxSpeed(float NewMaxSpeed)
@@ -335,7 +336,7 @@ bool APlayerCharacter::CheckLedge(FTransform& LedgeTransform) const
     FHitResult WallHit;
 
     FVector ActorLoc = GetActorLocation();
-    FVector Start = ActorLoc;
+	FVector Start = ActorLoc + FVector(0.f, 0.f, 50.f); 
     FVector End   = Start + GetActorForwardVector() * 100.f;
 
     FCollisionQueryParams Params;
@@ -362,7 +363,7 @@ bool APlayerCharacter::CheckLedge(FTransform& LedgeTransform) const
 
 	Start = LedgeHit.ImpactPoint;
 	Start.Z += 10.f;
-	End = Start - WallNormal * 30.f;
+	End = Start - WallNormal * -30.f;
 
 	bool bHitLedgeSurface = GetWorld()->LineTraceSingleByChannel(LedgeSurfaceHit, Start, End, ECC_Visibility, Params);
 

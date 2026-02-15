@@ -3,6 +3,7 @@
 
 #include "PlayerCharacter/States/SprintState.h"
 #include "PlayerCharacter/PlayerCharacter.h"
+#include "GameFramework/CharacterMovementComponent.h"
 
 void USprintState::Enter(APlayerCharacter* PlayerCharacter)
 {
@@ -20,6 +21,17 @@ void USprintState::Exit(APlayerCharacter* PlayerCharacter)
 
 void USprintState::Update(APlayerCharacter* PlayerCharacter, float DeltaTime)
 {
+	UCharacterMovementComponent* Move = PlayerCharacter->GetCharacterMovement();
+	if (!Move) return;
+
+	if (Move->IsFalling())
+	{
+		if (PlayerCharacter->FallState)
+		{
+			PlayerCharacter->StateMachine->ChangeState(PlayerCharacter->FallState);
+			return;
+		}
+	}
 }
 
 void USprintState::HandleInput(APlayerCharacter* PlayerCharacter, float DeltaTime)

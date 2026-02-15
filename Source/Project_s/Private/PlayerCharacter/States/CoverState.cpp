@@ -43,6 +43,10 @@ void UCoverState::HandleInput(APlayerCharacter* PlayerCharacter, float DeltaTime
             PlayerCharacter->EnterCoverFromHit(Hit);
             return;
         }
+        else
+        {
+            PlayerCharacter->CoverRequestOff();
+        }
 
         if (PlayerCharacter->isMoving())
         {

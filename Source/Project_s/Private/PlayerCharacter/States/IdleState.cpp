@@ -3,6 +3,7 @@
 
 #include "PlayerCharacter/States/IdleState.h"
 #include "PlayerCharacter/PlayerCharacter.h"
+#include "GameFramework/CharacterMovementComponent.h"
 
 void UIdleState::Enter(APlayerCharacter* PlayerCharacter)
 {
@@ -19,6 +20,17 @@ void UIdleState::Exit(APlayerCharacter* PlayerCharacter)
 
 void UIdleState::Update(APlayerCharacter* PlayerCharacter, float DeltaTime)
 {
+	UCharacterMovementComponent* Move = PlayerCharacter->GetCharacterMovement();
+	if (!Move) return;
+
+	if (Move->IsFalling())
+	{
+		if (PlayerCharacter->FallState)
+		{
+			PlayerCharacter->StateMachine->ChangeState(PlayerCharacter->FallState);
+			return;
+		}
+	}
 }
 
 void UIdleState::HandleInput(APlayerCharacter* PlayerCharacter, float DeltaTime)

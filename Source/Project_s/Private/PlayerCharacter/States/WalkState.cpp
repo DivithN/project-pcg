@@ -3,6 +3,7 @@
 
 #include "PlayerCharacter/States/WalkState.h"
 #include "PlayerCharacter/PlayerCharacter.h"
+#include "GameFramework/CharacterMovementComponent.h"
 
 void UWalkState::Enter(APlayerCharacter* PlayerCharacter)
 {
@@ -20,6 +21,17 @@ void UWalkState::Exit(APlayerCharacter* PlayerCharacter)
 
 void UWalkState::Update(APlayerCharacter* PlayerCharacter, float DeltaTime)
 {
+	UCharacterMovementComponent* Move = PlayerCharacter->GetCharacterMovement();	
+	if (!Move) return;
+
+	if(Move->IsFalling())
+	{
+		if (PlayerCharacter->FallState)
+		{
+			PlayerCharacter->StateMachine->ChangeState(PlayerCharacter->FallState);
+			return;
+		}
+	}
 }
 
 void UWalkState::HandleInput(APlayerCharacter* PlayerCharacter, float DeltaTime)

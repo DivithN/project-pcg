@@ -288,6 +288,12 @@ public:
 	float GetNormalJumpSpeed() const { return NormalJumpSpeed; }
 
 
+	void CoverRequestOff() { bCoverRequested = false; }
+
+	bool HasGroundAhead(const FVector& MoveDir, float CheckDistance, float DownTrace) const;
+
+	void MoveWithLedgeGrab(float AxisValue, float DeltaTime);
+
 
 public:
 	
