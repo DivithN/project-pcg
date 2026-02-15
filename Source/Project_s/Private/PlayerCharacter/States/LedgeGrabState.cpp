@@ -20,7 +20,13 @@ void ULedgeGrabState::Enter(APlayerCharacter* PlayerCharacter)
 	PlayerCharacter->BP_LedgeGrabLerp(LedgeTransform);
 
 	PlayerCharacter->GetCharacterMovement()->StopMovementImmediately();
-	PlayerCharacter->GetCharacterMovement()->DisableMovement();
+	//PlayerCharacter->GetCharacterMovement()->DisableMovement();
+	//PlayerCharacter->GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Flying);
+	PlayerCharacter->GetCharacterMovement()->GravityScale = 0.f;
+	PlayerCharacter->GetCharacterMovement()->bOrientRotationToMovement = false;
+	PlayerCharacter->GetCharacterMovement()->bUseControllerDesiredRotation = false;
+
+	PlayerCharacter->SetMaxSpeed(PlayerCharacter->GetLedgeWalkSpeed());
 }
 
 void ULedgeGrabState::Exit(APlayerCharacter* PlayerCharacter)
@@ -29,9 +35,13 @@ void ULedgeGrabState::Exit(APlayerCharacter* PlayerCharacter)
 	{
 		return;
 	}
-	PlayerCharacter->bIsLedgeGrabbing = true;
+	PlayerCharacter->bIsLedgeGrabbing = false;
 
-	PlayerCharacter->GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Falling);
+	PlayerCharacter->GetCharacterMovement()->bOrientRotationToMovement = true;
+	PlayerCharacter->GetCharacterMovement()->bUseControllerDesiredRotation = true;
+	//PlayerCharacter->GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Falling);
+	PlayerCharacter->GetCharacterMovement()->GravityScale = 1.f;
+	PlayerCharacter->SetMaxSpeed(PlayerCharacter->getWalkSpeed());
 }
 
 void ULedgeGrabState::Update(APlayerCharacter* PlayerCharacter, float DeltaTime)
@@ -40,6 +50,18 @@ void ULedgeGrabState::Update(APlayerCharacter* PlayerCharacter, float DeltaTime)
 	{
 		return;
 	}
+
+	const float Side = PlayerCharacter->MovementInput.X;
+	if (FMath::Abs(Side) > KINDA_SMALL_NUMBER)
+	{
+		PlayerCharacter->MoveWithLedgeGrab(Side, DeltaTime);
+		//PlayerCharacter->GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Falling);
+	}
+	else
+	{
+		PlayerCharacter->GetCharacterMovement()->StopMovementImmediately();
+	}
+
 	if (PlayerCharacter->ConsumeJumpRequest())
 	{
 		FVector JumpDirection = PlayerCharacter->GetActorForwardVector() + FVector(0.f, 0.f, 1.f);

@@ -14,6 +14,9 @@ class PROJECT_S_API UFallState : public UPlayerStateBase
 {
 	GENERATED_BODY()
 
+private:
+	float FallStartZ = 0.f;
+
 public:
 	virtual void Enter(APlayerCharacter* PlayerCharacter) override;
 	virtual void Exit(APlayerCharacter* PlayerCharacter) override;

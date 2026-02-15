@@ -140,7 +140,15 @@ void APlayerCharacter::OnMove(const FInputActionValue& Value)
 	}
 
 
+
+
 	MovementInput = Value.Get<FVector2D>();
+
+	if (bIsLedgeGrabbing)
+	{
+		return;
+	}
+
 	if (!Controller) return;
 
 	const FRotator CamRot = Controller->GetControlRotation();
@@ -329,6 +337,63 @@ void APlayerCharacter::StartLedgeGrabCooldown(float Seconds)
 	);
 }
 
+bool APlayerCharacter::HasGroundAhead(float direction) const
+{
+	FHitResult Hit;
+	/*FVector Start = GetActorLocation() + MoveDir * CheckDistance + FVector(0.f, 0.f, 50.f);
+	FVector End = Start - FVector(0.f, 0.f, DownTrace);
+	FCollisionQueryParams Params;
+	Params.AddIgnoredActor(this);
+	DrawDebugLine(GetWorld(), Start, End, FColor::Magenta, false, 10.f);
+	return GetWorld()->LineTraceSingleByChannel(Hit, Start, End, ECC_Visibility, Params) && Hit.bBlockingHit;*/
+
+	/*FVector Start = GetActorForwardVector() * 50.f + GetActorLocation();
+	FVector End = Start + MoveDir * CheckDistance;
+	FCollisionQueryParams Params;
+	Params.AddIgnoredActor(this);
+	DrawDebugLine(GetWorld(), Start, End, FColor::Magenta, false, 1.f);
+	return GetWorld()->LineTraceSingleByChannel(Hit, Start, End, ECC_Visibility, Params) && Hit.bBlockingHit;*/
+
+	FVector ActorLoc = GetActorLocation();
+	FVector ActorForwardOffset = GetActorForwardVector() * 50.f;
+	FVector ActorRightOffset = GetActorRightVector() * direction * 50.f;
+
+	FVector Start = ActorLoc + ActorForwardOffset + ActorRightOffset + FVector(0.f, 0.f, 50.f);
+	FVector End = ActorLoc + ActorForwardOffset + ActorRightOffset;
+
+	FCollisionQueryParams Params;
+	Params.AddIgnoredActor(this);
+	DrawDebugLine(GetWorld(), Start, End, FColor::Magenta, false, 1.f);
+	return GetWorld()->LineTraceSingleByChannel(Hit, Start, End, ECC_Visibility, Params) && Hit.bBlockingHit;
+}
+
+void APlayerCharacter::MoveWithLedgeGrab(float AxisValue, float DeltaTime)
+{
+	if (FMath::IsNearlyZero(AxisValue)) return;
+
+	FVector right = GetActorRightVector();
+
+	if(!HasGroundAhead(FMath::Sign(AxisValue)))
+	{
+		GetCharacterMovement()->Velocity = FVector::ZeroVector;
+		return;
+	}
+
+	//UE_LOG(LogTemp, Log, TEXT("Moving with ledge grab, axis value: %f"), AxisValue);
+
+	AddMovementInput(right, AxisValue);
+}
+
+void APlayerCharacter::Die()
+{
+	GetMesh()->SetSimulatePhysics(true);
+	GetMesh()->SetCollisionProfileName(TEXT("Ragdoll"));
+
+	GetCharacterMovement()->DisableMovement();
+
+	GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+}
+
 bool APlayerCharacter::CheckLedge(FTransform& LedgeTransform) const
 {
 	if (!bCanGrabLedge) return false;
@@ -351,7 +416,7 @@ bool APlayerCharacter::CheckLedge(FTransform& LedgeTransform) const
     const FVector WallNormal = WallHit.ImpactNormal.GetSafeNormal();
     const FVector WallPoint  = WallHit.ImpactPoint;
 
-    Start = WallPoint + FVector(0.f, 0.f, 100.f) - WallNormal * 20.f;
+    Start = WallPoint + FVector(0.f, 0.f, 100.f) - WallNormal * 10.f;
     End   = Start - FVector(0.f, 0.f, 120.f);
 
     bool bHitLedge = GetWorld()->LineTraceSingleByChannel(LedgeHit, Start, End, ECC_Visibility, Params);

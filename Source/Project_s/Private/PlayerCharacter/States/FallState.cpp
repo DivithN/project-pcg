@@ -12,10 +12,15 @@ void UFallState::Enter(APlayerCharacter* PlayerCharacter)
 		return;
 	}
 	PlayerCharacter->CurrentPlayerState = EPlayerState::Falling;
+
+	FallStartZ = PlayerCharacter->GetActorLocation().Z;
 }
 
 void UFallState::Exit(APlayerCharacter* PlayerCharacter)
 {
+
+	PlayerCharacter->GetCharacterMovement()->bOrientRotationToMovement = true;
+	PlayerCharacter->GetCharacterMovement()->bUseControllerDesiredRotation = true;
 }
 
 void UFallState::Update(APlayerCharacter* PlayerCharacter, float DeltaTime)
@@ -49,6 +54,16 @@ void UFallState::Update(APlayerCharacter* PlayerCharacter, float DeltaTime)
 
 	if(moveComp->IsFalling())
 	{
+		return;
+	}
+
+	const float FallDistance = FallStartZ - PlayerCharacter->GetActorLocation().Z;
+
+	UE_LOG(LogTemp, Warning, TEXT("Fall Distance: %f"), FallDistance);
+
+	if(FallDistance > PlayerCharacter->GetMaxFallHeight())
+	{
+		PlayerCharacter->Die();
 		return;
 	}
 

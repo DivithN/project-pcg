@@ -234,6 +234,16 @@ private:
 	float NormalJumpSpeed = 600.f;
 
 
+	UPROPERTY(EditAnywhere, Category = "Movement")
+	float LedgeWalkSpeed = 200.f;
+
+	UPROPERTY(EditAnywhere, Category = "Movement")
+	float LedgeRightJump = 200.f;
+
+	UPROPERTY(EditAnywhere, Category = "Movement")
+	float maxFallHeight = 1000.f;
+
+
 	//Ledge
 
 	FTransform LedgeGrabTransform;
@@ -287,12 +297,20 @@ public:
 
 	float GetNormalJumpSpeed() const { return NormalJumpSpeed; }
 
+	float GetLedgeWalkSpeed() const { return LedgeWalkSpeed; }
+
+	float GetLedgeRightJump() const { return LedgeRightJump; }
+
+	float GetMaxFallHeight() const { return maxFallHeight; }
+
 
 	void CoverRequestOff() { bCoverRequested = false; }
 
-	bool HasGroundAhead(const FVector& MoveDir, float CheckDistance, float DownTrace) const;
+	bool HasGroundAhead(float direction) const;
 
 	void MoveWithLedgeGrab(float AxisValue, float DeltaTime);
+
+	void Die();
 
 
 public:
