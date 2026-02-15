@@ -28,6 +28,12 @@ void UWalkState::HandleInput(APlayerCharacter* PlayerCharacter, float DeltaTime)
 	{
 		return;
 	}
+	if (PlayerCharacter->WantsCover() && PlayerCharacter->CoverState)
+	{
+		PlayerCharacter->StateMachine->ChangeState(PlayerCharacter->CoverState);
+		UE_LOG(LogTemp, Warning, TEXT("Walk to cover state"));
+		return;
+	}
 	if (!PlayerCharacter->isMoving())
 	{
 		if (PlayerCharacter->IdleState)
@@ -46,6 +52,14 @@ void UWalkState::HandleInput(APlayerCharacter* PlayerCharacter, float DeltaTime)
 	if (PlayerCharacter->ConsumeJumpRequest() && PlayerCharacter->JumpState)
 	{
 		PlayerCharacter->StateMachine->ChangeState(PlayerCharacter->JumpState);
+		UE_LOG(LogTemp, Warning, TEXT("Walk to jump state"));
 		return;
 	}
+	if (PlayerCharacter->IsCrouched() && PlayerCharacter->CrouchState)
+	{
+		PlayerCharacter->StateMachine->ChangeState(PlayerCharacter->CrouchState);
+		UE_LOG(LogTemp, Warning, TEXT("Walk to crouch state"));
+		return;
+	}
+
 }

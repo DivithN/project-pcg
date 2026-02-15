@@ -2,13 +2,27 @@
 
 
 #include "PlayerCharacter/States/CrouchState.h"
+#include "PlayerCharacter/PlayerCharacter.h"
 
 void UCrouchState::Enter(APlayerCharacter* PlayerCharacter)
 {
+	if(!PlayerCharacter)
+	{
+		return;
+	}
+	PlayerCharacter->CurrentPlayerState = EPlayerState::Crouching;
+	PlayerCharacter->Crouch();
+	PlayerCharacter->SetMaxSpeed(PlayerCharacter->GetCrouchWalkingSpeed());
 }
 
 void UCrouchState::Exit(APlayerCharacter* PlayerCharacter)
 {
+	if(!PlayerCharacter)
+	{
+		return;
+	}
+	PlayerCharacter->UnCrouch();
+	PlayerCharacter->SetMaxSpeed(PlayerCharacter->getWalkSpeed());
 }
 
 void UCrouchState::Update(APlayerCharacter* PlayerCharacter, float DeltaTime)
@@ -17,4 +31,18 @@ void UCrouchState::Update(APlayerCharacter* PlayerCharacter, float DeltaTime)
 
 void UCrouchState::HandleInput(APlayerCharacter* PlayerCharacter, float DeltaTime)
 {
+	if (!PlayerCharacter || !PlayerCharacter->StateMachine) return;
+
+	if (!PlayerCharacter->IsCrouched())
+	{
+		const bool bMoving = PlayerCharacter->isMoving();
+
+
+
+		if (PlayerCharacter->WalkState)
+			PlayerCharacter->StateMachine->ChangeState(PlayerCharacter->WalkState);
+
+		return;
+	}
+
 }

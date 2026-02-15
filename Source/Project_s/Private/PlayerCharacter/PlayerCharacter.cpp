@@ -18,7 +18,11 @@ APlayerCharacter::APlayerCharacter()
 	PrimaryActorTick.bCanEverTick = true;
 
 	SpringArmComponent = CreateDefaultSubobject<USpringArmComponent>(TEXT("SpringArmComponent"));
-	SpringArmComponent->SetupAttachment(RootComponent);
+	SpringArmComponent->SetupAttachment(GetMesh());
+
+	SpringArmComponent->SetRelativeLocation(FVector(0.f, 0.f, 90.f));
+	SpringArmComponent->TargetArmLength = 300.f;
+	SpringArmComponent->SocketOffset = FVector(0.f, 50.f, 50.f);
 	
 
 	CameraComponent = CreateDefaultSubobject<UCameraComponent>(TEXT("CameraComponent"));
@@ -35,7 +39,9 @@ APlayerCharacter::APlayerCharacter()
 		MoveComp->bOrientRotationToMovement = true;
 		MoveComp->RotationRate = FRotator(0.f, 540.f, 0.f);
 		MoveComp->bUseControllerDesiredRotation = false;
+		MoveComp->GetNavAgentPropertiesRef().bCanCrouch = true;
 	}
+
 
 }
 
@@ -63,7 +69,7 @@ void APlayerCharacter::BeginPlay()
 	CrouchState = NewObject<UCrouchState>(this);
 	JumpState = NewObject<UJumpState>(this);
 	FallState = NewObject<UFallState>(this);
-	CrouchState = NewObject<UCrouchState>(this);
+	CoverState = NewObject<UCoverState>(this);
 
 	StateMachine->Init(this, IdleState);
 	
@@ -100,6 +106,12 @@ void APlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCom
 
 		EnhancedInputComponent->BindAction(IA_Jump, ETriggerEvent::Started, this, &APlayerCharacter::OnJumpStart);
 		EnhancedInputComponent->BindAction(IA_Jump, ETriggerEvent::Completed, this, &APlayerCharacter::OnJumpStop);
+
+		EnhancedInputComponent->BindAction(IA_Crouch, ETriggerEvent::Started, this, &APlayerCharacter::OnCrouchStart);
+		EnhancedInputComponent->BindAction(IA_Crouch, ETriggerEvent::Completed, this, &APlayerCharacter::OnCrouchStop);
+
+		EnhancedInputComponent->BindAction(IA_Cover, ETriggerEvent::Started, this, &APlayerCharacter::OnCoverPressed);
+		EnhancedInputComponent->BindAction(IA_Cover, ETriggerEvent::Completed, this, &APlayerCharacter::OnCoverReleased);
 	}
 
 }
@@ -113,6 +125,19 @@ void APlayerCharacter::OnLook(const FInputActionValue& Value)
 
 void APlayerCharacter::OnMove(const FInputActionValue& Value)
 {
+	/*if (bIsCrouching)
+	{
+		MovementInput = FVector2D::ZeroVector;
+		return;
+	}*/
+
+	if(bLerpToCover)
+	{
+		MovementInput = FVector2D::ZeroVector;
+		return;
+	}
+
+
 	MovementInput = Value.Get<FVector2D>();
 	if (!Controller) return;
 
@@ -153,6 +178,26 @@ void APlayerCharacter::OnJumpStop(const FInputActionValue& Value)
 	StopJumping();
 }
 
+void APlayerCharacter::OnCrouchStart(const FInputActionValue& Value)
+{
+	bIsCrouching = true;
+}
+
+void APlayerCharacter::OnCrouchStop(const FInputActionValue& Value)
+{
+	bIsCrouching = false;
+}
+
+void APlayerCharacter::OnCoverPressed(const FInputActionValue& Value)
+{
+	bCoverRequested = true;
+}
+
+void APlayerCharacter::OnCoverReleased(const FInputActionValue& Value)
+{
+	bCoverRequested = false;
+}
+
 void APlayerCharacter::SetMaxSpeed(float NewMaxSpeed)
 {
 	if (UCharacterMovementComponent* MoveComp = GetCharacterMovement())
@@ -169,6 +214,105 @@ bool APlayerCharacter::ConsumeJumpRequest()
 		return true;
 	}
 	return false;
+}
+
+bool APlayerCharacter::FindCover(FHitResult& OutHit) const
+{
+	if (!Controller) return false;
+
+	FVector Start = GetActorLocation();
+	FVector Forward = GetActorForwardVector();
+	FVector End = Start + Forward * CoverTraceDistance;
+
+	FCollisionQueryParams Params;
+	Params.AddIgnoredActor(this);
+
+	DrawDebugLine(GetWorld(), Start, End, FColor::Red, false, 1.f);
+
+	return GetWorld()->LineTraceSingleByChannel(
+		OutHit, Start, End, ECC_Visibility, Params
+	) && OutHit.bBlockingHit;
+	//draw debug line
+
+}
+
+void APlayerCharacter::EnterCoverFromHit(const FHitResult& Hit)
+{
+	CoverNormal = Hit.ImpactNormal;
+	CoverPoint = Hit.ImpactPoint;
+
+	const FVector TargetLoc = CoverPoint + CoverNormal * CoverSnapDistance;
+
+	FVector NewLoc(TargetLoc.X, TargetLoc.Y, GetActorLocation().Z);
+
+
+	FVector WallTangent = FVector::CrossProduct(CoverNormal, FVector::UpVector);
+	WallTangent.Normalize();
+
+	FTransform CoverTargetTransform;
+
+	CoverTargetTransform.SetLocation(NewLoc);
+	CoverTargetTransform.SetRotation(FRotator(0.f, WallTangent.Rotation().Yaw, 0.f).Quaternion());
+
+	BP_CoverLerp(CoverTargetTransform);
+
+
+	bIsInCover = true;
+
+	SetMaxSpeed(CrouchWalkingspeed);
+}
+
+void APlayerCharacter::ExitCover()
+{
+	bIsInCover = false;
+	CoverNormal = FVector::ZeroVector;
+	CoverPoint = FVector::ZeroVector;
+	BP_ExitCover();
+
+	// restore speed
+	SetMaxSpeed(bIsSprinting ? SprintSpeed : WalkSpeed);
+}
+
+void APlayerCharacter::CoverMoveAlongWall(float AxisValue, float DeltaTime)
+{
+	if (!bIsInCover) return;
+
+
+
+	FVector Tangent = FVector::CrossProduct(CoverNormal, FVector::UpVector);
+	Tangent.Normalize();
+
+
+
+	AddMovementInput(Tangent, AxisValue);
+
+
+	FHitResult Hit;
+	FVector Start = GetActorLocation();
+	FVector End = Start - CoverNormal * CoverTraceDistance;
+
+	FCollisionQueryParams Params;
+	Params.AddIgnoredActor(this);
+
+	// Draw debug line
+	DrawDebugLine(GetWorld(), Start, End, FColor::Green, false, 0.1f);
+
+	if (GetWorld()->LineTraceSingleByChannel(Hit, Start, End, ECC_Visibility, Params) && Hit.bBlockingHit)
+	{
+		FVector Target = Hit.ImpactPoint + Hit.ImpactNormal * CoverSnapDistance;
+		FVector Current = GetActorLocation();
+		FVector Desired(Target.X, Target.Y, Current.Z);
+
+		FVector Smoothed = FMath::VInterpTo(Current, Desired, DeltaTime, CoverInterpSpeed);
+		SetActorLocation(Smoothed);
+		CoverNormal = Hit.ImpactNormal;
+	}
+	else
+	{
+
+		ExitCover();
+		if (StateMachine && WalkState) StateMachine->ChangeState(WalkState);
+	}
 }
 
 float APlayerCharacter::GetCurrentVelocity() const

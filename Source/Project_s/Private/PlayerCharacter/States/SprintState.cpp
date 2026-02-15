@@ -28,6 +28,12 @@ void USprintState::HandleInput(APlayerCharacter* PlayerCharacter, float DeltaTim
 	{
 		return;
 	}
+	if (PlayerCharacter->WantsCover() && PlayerCharacter->CoverState)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("Sprint to cover state"));
+		PlayerCharacter->StateMachine->ChangeState(PlayerCharacter->CoverState);
+		return;
+	}
 	if (!PlayerCharacter->isMoving())
 	{
 		if (PlayerCharacter->IdleState)
@@ -46,6 +52,13 @@ void USprintState::HandleInput(APlayerCharacter* PlayerCharacter, float DeltaTim
 	if (PlayerCharacter->ConsumeJumpRequest() && PlayerCharacter->JumpState)
 	{
 		PlayerCharacter->StateMachine->ChangeState(PlayerCharacter->JumpState);
+		UE_LOG(LogTemp, Warning, TEXT("Sprint to jump state"));
+		return;
+	}
+	if (PlayerCharacter->IsCrouched() && PlayerCharacter->CrouchState)
+	{
+		PlayerCharacter->StateMachine->ChangeState(PlayerCharacter->CrouchState);
+		UE_LOG(LogTemp, Warning, TEXT("Sprint to crouch state"));
 		return;
 	}
 }

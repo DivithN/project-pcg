@@ -11,4 +11,6 @@ enum class EPlayerState : uint8
 	Sprinting UMETA(DisplayName = "Sprinting"),
 	Jump UMETA(DisplayName = "Jump"),
 	Falling UMETA(DisplayName = "Falling"),
+	Crouching UMETA(DisplayName = "Crouching"),
+	InCover UMETA(DisplayName = "In Cover"),
 };
