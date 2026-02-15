@@ -9,7 +9,7 @@
 
 class UPlayerStateBase;
 
-class ACustomPlayerCharacter;
+class APlayerCharacter;
 /**
  * 
  */
@@ -19,18 +19,18 @@ class PROJECT_S_API UPlayerStateMachine : public UObject
 	GENERATED_BODY()
 
 public:
-	void Init(ACustomPlayerCharacter* i_Player, UPlayerStateBase* InitialState);
+	void Init(APlayerCharacter* i_Player, UPlayerStateBase* InitialState);
 	void ChangeState(UPlayerStateBase* NewState);
 
 	void HandleInput(float DeltaTime);
 	void Update(float DeltaTime);
 
 	UPlayerStateBase* GetCurrentState() const { return CurrentState; }
-	ACustomPlayerCharacter* GetPlayer() const { return Player; }
+	APlayerCharacter* GetPlayer() const { return Player; }
 
 private:
 	UPROPERTY()
-	TObjectPtr<ACustomPlayerCharacter> Player;
+	TObjectPtr<APlayerCharacter> Player;
 
 	UPROPERTY()
 	TObjectPtr<UPlayerStateBase> CurrentState;

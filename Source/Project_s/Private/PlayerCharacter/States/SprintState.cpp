@@ -2,9 +2,9 @@
 
 
 #include "PlayerCharacter/States/SprintState.h"
-#include "PlayerCharacter/CustomPlayerCharacter.h"
+#include "PlayerCharacter/PlayerCharacter.h"
 
-void USprintState::Enter(ACustomPlayerCharacter* PlayerCharacter)
+void USprintState::Enter(APlayerCharacter* PlayerCharacter)
 {
 	if(!PlayerCharacter)
 	{
@@ -14,15 +14,15 @@ void USprintState::Enter(ACustomPlayerCharacter* PlayerCharacter)
 	PlayerCharacter->SetMaxSpeed(PlayerCharacter->getSprintSpeed());
 }
 
-void USprintState::Exit(ACustomPlayerCharacter* PlayerCharacter)
+void USprintState::Exit(APlayerCharacter* PlayerCharacter)
 {
 }
 
-void USprintState::Update(ACustomPlayerCharacter* PlayerCharacter, float DeltaTime)
+void USprintState::Update(APlayerCharacter* PlayerCharacter, float DeltaTime)
 {
 }
 
-void USprintState::HandleInput(ACustomPlayerCharacter* PlayerCharacter, float DeltaTime)
+void USprintState::HandleInput(APlayerCharacter* PlayerCharacter, float DeltaTime)
 {
 	if(!PlayerCharacter || !PlayerCharacter->StateMachine)
 	{
@@ -41,6 +41,11 @@ void USprintState::HandleInput(ACustomPlayerCharacter* PlayerCharacter, float De
 	{
 		PlayerCharacter->StateMachine->ChangeState(PlayerCharacter->WalkState);
 		UE_LOG(LogTemp, Warning, TEXT("Sprint to walk state"));
+		return;
+	}
+	if (PlayerCharacter->ConsumeJumpRequest() && PlayerCharacter->JumpState)
+	{
+		PlayerCharacter->StateMachine->ChangeState(PlayerCharacter->JumpState);
 		return;
 	}
 }

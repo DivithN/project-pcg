@@ -3,9 +3,9 @@
 
 #include "StateMachine/PlayerStateMachine.h"
 #include "StateMachine/PlayerStateBase.h"
-#include "PlayerCharacter/CustomPlayerCharacter.h"
+#include "PlayerCharacter/PlayerCharacter.h"
 
-void UPlayerStateMachine::Init(ACustomPlayerCharacter* i_Player, UPlayerStateBase* InitialState)
+void UPlayerStateMachine::Init(APlayerCharacter* i_Player, UPlayerStateBase* InitialState)
 {
 	Player = i_Player;
 	CurrentState = InitialState;

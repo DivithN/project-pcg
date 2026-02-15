@@ -15,10 +15,10 @@ class PROJECT_S_API USprintState : public UPlayerStateBase
 	GENERATED_BODY()
 
 public:
-	virtual void Enter(ACustomPlayerCharacter* PlayerCharacter) override;
-	virtual void Exit(ACustomPlayerCharacter* PlayerCharacter) override;
-	virtual void Update(ACustomPlayerCharacter* PlayerCharacter, float DeltaTime) override;
-	virtual void HandleInput(ACustomPlayerCharacter* PlayerCharacter, float DeltaTime) override;
+	virtual void Enter(APlayerCharacter* PlayerCharacter) override;
+	virtual void Exit(APlayerCharacter* PlayerCharacter) override;
+	virtual void Update(APlayerCharacter* PlayerCharacter, float DeltaTime) override;
+	virtual void HandleInput(APlayerCharacter* PlayerCharacter, float DeltaTime) override;
 
 };
 

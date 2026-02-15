@@ -3,18 +3,18 @@
 
 #include "StateMachine/PlayerStateBase.h"
 
-void UPlayerStateBase::Enter(ACustomPlayerCharacter* PlayerCharacter)
+void UPlayerStateBase::Enter(APlayerCharacter* PlayerCharacter)
 {
 }
 
-void UPlayerStateBase::Exit(ACustomPlayerCharacter* PlayerCharacter)
+void UPlayerStateBase::Exit(APlayerCharacter* PlayerCharacter)
 {
 }
 
-void UPlayerStateBase::Update(ACustomPlayerCharacter* PlayerCharacter, float DeltaTime)
+void UPlayerStateBase::Update(APlayerCharacter* PlayerCharacter, float DeltaTime)
 {
 }
 
-void UPlayerStateBase::HandleInput(ACustomPlayerCharacter* PlayerCharacter, float DeltaTime)
+void UPlayerStateBase::HandleInput(APlayerCharacter* PlayerCharacter, float DeltaTime)
 {
 }

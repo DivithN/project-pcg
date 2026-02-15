@@ -9,7 +9,7 @@
 /**
  * 
  */
-class ACustomPlayerCharacter;
+class APlayerCharacter;
 
 UCLASS()
 class PROJECT_S_API UPlayerStateBase : public UObject
@@ -17,9 +17,9 @@ class PROJECT_S_API UPlayerStateBase : public UObject
 	GENERATED_BODY()
 
 public:
-	virtual void Enter(ACustomPlayerCharacter* PlayerCharacter);
-	virtual void Exit(ACustomPlayerCharacter* PlayerCharacter);
-	virtual void Update(ACustomPlayerCharacter* PlayerCharacter, float DeltaTime);
-	virtual void HandleInput(ACustomPlayerCharacter* PlayerCharacter, float DeltaTime);
+	virtual void Enter(APlayerCharacter* PlayerCharacter);
+	virtual void Exit(APlayerCharacter* PlayerCharacter);
+	virtual void Update(APlayerCharacter* PlayerCharacter, float DeltaTime);
+	virtual void HandleInput(APlayerCharacter* PlayerCharacter, float DeltaTime);
 	
 };

@@ -2,9 +2,9 @@
 
 
 #include "PlayerCharacter/States/IdleState.h"
-#include "PlayerCharacter/CustomPlayerCharacter.h"
+#include "PlayerCharacter/PlayerCharacter.h"
 
-void UIdleState::Enter(ACustomPlayerCharacter* PlayerCharacter)
+void UIdleState::Enter(APlayerCharacter* PlayerCharacter)
 {
 	if(!PlayerCharacter)
 	{
@@ -13,18 +13,24 @@ void UIdleState::Enter(ACustomPlayerCharacter* PlayerCharacter)
 	PlayerCharacter->CurrentPlayerState = EPlayerState::Idle;
 }
 
-void UIdleState::Exit(ACustomPlayerCharacter* PlayerCharacter)
+void UIdleState::Exit(APlayerCharacter* PlayerCharacter)
 {
 }
 
-void UIdleState::Update(ACustomPlayerCharacter* PlayerCharacter, float DeltaTime)
+void UIdleState::Update(APlayerCharacter* PlayerCharacter, float DeltaTime)
 {
 }
 
-void UIdleState::HandleInput(ACustomPlayerCharacter* PlayerCharacter, float DeltaTime)
+void UIdleState::HandleInput(APlayerCharacter* PlayerCharacter, float DeltaTime)
 {
 	if (!PlayerCharacter || !PlayerCharacter->StateMachine)
 	{
+		return;
+	}
+
+	if (PlayerCharacter->ConsumeJumpRequest() && PlayerCharacter->JumpState)
+	{
+		PlayerCharacter->StateMachine->ChangeState(PlayerCharacter->JumpState);
 		return;
 	}
 
@@ -43,5 +49,6 @@ void UIdleState::HandleInput(ACustomPlayerCharacter* PlayerCharacter, float Delt
 			return;
 		}
 	}
+
 
 }

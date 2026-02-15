@@ -23,6 +23,18 @@ ACustomPlayerCharacter::ACustomPlayerCharacter()
 	CapsuleComponent = CreateDefaultSubobject<UCapsuleComponent>(TEXT("CapsuleComponent"));
 	RootComponent = CapsuleComponent;
 
+	CapsuleComponent->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
+	CapsuleComponent->SetCollisionObjectType(ECC_Pawn);
+
+	CapsuleComponent->SetCollisionResponseToAllChannels(ECR_Ignore);
+	CapsuleComponent->SetCollisionResponseToChannel(ECC_WorldStatic, ECR_Block);
+	CapsuleComponent->SetCollisionResponseToChannel(ECC_WorldDynamic, ECR_Block);
+	CapsuleComponent->SetCollisionResponseToChannel(ECC_Pawn, ECR_Block);
+	CapsuleComponent->SetCollisionResponseToChannel(ECC_Visibility, ECR_Block);
+
+	CapsuleComponent->SetCollisionResponseToChannel(ECC_Camera, ECR_Ignore);
+	
+
 	MeshComponent = CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("MeshComponent"));
 	MeshComponent->SetupAttachment(RootComponent);
 
@@ -70,14 +82,23 @@ void ACustomPlayerCharacter::BeginPlay()
 	IdleState = NewObject<UIdleState>(this);
 	WalkState = NewObject<UWalkState>(this);
 	SprintState = NewObject<USprintState>(this);
+	CrouchState = NewObject<UCrouchState>(this);
+	JumpState = NewObject<UJumpState>(this);
 
-	StateMachine->Init(this, IdleState);
+	//StateMachine->Init(this, IdleState);
 }
 
 // Called every frame
 void ACustomPlayerCharacter::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
+
+	//gravity
+	{
+		FVector Loc = GetActorLocation();
+		Loc.Z += Gravity * DeltaTime;
+		SetActorLocation(Loc, true);
+	}
 
 	if(bOrientRotationToMovement && !GetVelocity().IsNearlyZero())
 	{
@@ -153,6 +174,17 @@ void ACustomPlayerCharacter::OnSprintStarted(const FInputActionValue& Value)
 void ACustomPlayerCharacter::OnSprintStopped(const FInputActionValue& Value)
 {
 	bIsSprinting = false;
+}
+
+float ACustomPlayerCharacter::GetCurrentVelocity() const
+{
+	float CurrentSpeed = 0.f;
+	if(MovementComponent)
+	{
+		CurrentSpeed = MovementComponent->Velocity.Size();
+	}
+	return CurrentSpeed;
+	
 }
 
 void ACustomPlayerCharacter::SetMaxSpeed(float NewMaxSpeed)

@@ -11,6 +11,8 @@
 #include "States/IdleState.h"
 #include "States/WalkState.h"
 #include "States/SprintState.h"
+#include "States/CrouchState.h"
+#include "States/JumpState.h"
 
 #include "CustomPlayerCharacter.generated.h"
 
@@ -30,6 +32,8 @@ class UPlayerStateBase;
 class UIdleState;
 class UWalkState;
 class USprintState;
+class UCrouchState;
+class UJumpState;
 
 
 
@@ -115,7 +119,18 @@ public:
 	UPROPERTY(VisibleAnywhere, Category = "State Machine")
 	TObjectPtr<USprintState> SprintState;
 
+	UPROPERTY(VisibleAnywhere, Category = "State Machine")
+	TObjectPtr<UCrouchState> CrouchState;
+
+	UPROPERTY(VisibleAnywhere, Category = "State Machine")
+	TObjectPtr<UJumpState> JumpState;
+
 private:
+
+	UPROPERTY(EditAnywhere, Category = "Movement")
+	float Gravity = -980.f;
+
+	//movement
 	UPROPERTY(EditAnywhere, Category = "Movement")
 	float WalkSpeed = 600.f;
 
@@ -135,6 +150,13 @@ private:
 	UPROPERTY(VisibleAnywhere, Category = "Input")
 	bool bIsSprinting = false;
 
+	// jumping
+
+	UPROPERTY(EditAnywhere, Category = "Jumping")
+	float JumpHeight = 600.f;
+
+
+
 public:
 	FVector2D GetMovementInput() const { return MovementInput; }
 	bool isMoving() const { 
@@ -143,6 +165,9 @@ public:
 
 	float getWalkSpeed() const { return WalkSpeed; }
 	float getSprintSpeed() const { return SprintSpeed; }
+
+	UFUNCTION(BlueprintCallable, Category = "Movement")
+	float GetCurrentVelocity() const;
 
 
 	void SetMaxSpeed(float NewMaxSpeed);
