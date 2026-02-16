@@ -199,6 +199,11 @@ public:
 
 	void BP_LedgeGrabEnd();
 
+	UFUNCTION(BlueprintImplementableEvent, Category = "Game")
+
+	void BP_OnDeath();
+
+
 	bool bClimbUpFromLedge = false;
 
 	bool bLedgeJump = false;

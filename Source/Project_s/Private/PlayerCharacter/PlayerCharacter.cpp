@@ -392,6 +392,7 @@ void APlayerCharacter::Die()
 	GetCharacterMovement()->DisableMovement();
 
 	GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	BP_OnDeath();
 }
 
 bool APlayerCharacter::CheckLedge(FTransform& LedgeTransform) const
