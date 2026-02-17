@@ -13,6 +13,7 @@ void USprintState::Enter(APlayerCharacter* PlayerCharacter)
 	}
 	PlayerCharacter->CurrentPlayerState = EPlayerState::Sprinting;
 	PlayerCharacter->SetMaxSpeed(PlayerCharacter->getSprintSpeed());
+	PlayerCharacter->BP_PlayAudio();
 }
 
 void USprintState::Exit(APlayerCharacter* PlayerCharacter)

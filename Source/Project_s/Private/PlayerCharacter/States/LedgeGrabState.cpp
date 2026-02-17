@@ -27,6 +27,7 @@ void ULedgeGrabState::Enter(APlayerCharacter* PlayerCharacter)
 	PlayerCharacter->GetCharacterMovement()->bUseControllerDesiredRotation = false;
 
 	PlayerCharacter->SetMaxSpeed(PlayerCharacter->GetLedgeWalkSpeed());
+	PlayerCharacter->BP_PlayAudio();
 }
 
 void ULedgeGrabState::Exit(APlayerCharacter* PlayerCharacter)

@@ -203,6 +203,10 @@ public:
 
 	void BP_OnDeath();
 
+	UFUNCTION(BlueprintImplementableEvent, Category = "Audio")
+
+	void BP_PlayAudio();
+
 
 	bool bClimbUpFromLedge = false;
 

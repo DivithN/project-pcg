@@ -12,6 +12,7 @@ void UIdleState::Enter(APlayerCharacter* PlayerCharacter)
 		return;
 	}
 	PlayerCharacter->CurrentPlayerState = EPlayerState::Idle;
+	PlayerCharacter->BP_PlayAudio();
 }
 
 void UIdleState::Exit(APlayerCharacter* PlayerCharacter)

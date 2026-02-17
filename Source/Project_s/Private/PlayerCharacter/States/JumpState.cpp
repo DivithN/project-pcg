@@ -48,10 +48,10 @@ void UJumpState::Enter(APlayerCharacter* PlayerCharacter)
 		PlayerCharacter->StartLedgeGrabCooldown(0.3f);
 		PlayerCharacter->GetCharacterMovement()->JumpZVelocity = PlayerCharacter->GetNormalJumpSpeed();
 		PlayerCharacter->Jump();
+
 	}
 
-
-
+	PlayerCharacter->BP_PlayAudio();
 
 }
 

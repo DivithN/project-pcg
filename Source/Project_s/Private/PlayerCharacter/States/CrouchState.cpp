@@ -13,6 +13,7 @@ void UCrouchState::Enter(APlayerCharacter* PlayerCharacter)
 	PlayerCharacter->CurrentPlayerState = EPlayerState::Crouching;
 	PlayerCharacter->Crouch();
 	PlayerCharacter->SetMaxSpeed(PlayerCharacter->GetCrouchWalkingSpeed());
+	PlayerCharacter->BP_PlayAudio();
 }
 
 void UCrouchState::Exit(APlayerCharacter* PlayerCharacter)

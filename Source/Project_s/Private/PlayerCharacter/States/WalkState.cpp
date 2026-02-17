@@ -13,6 +13,7 @@ void UWalkState::Enter(APlayerCharacter* PlayerCharacter)
 	}
 	PlayerCharacter->CurrentPlayerState = EPlayerState::Walking;
 	PlayerCharacter->SetMaxSpeed(PlayerCharacter->getWalkSpeed());
+	PlayerCharacter->BP_PlayAudio();
 }
 
 void UWalkState::Exit(APlayerCharacter* PlayerCharacter)

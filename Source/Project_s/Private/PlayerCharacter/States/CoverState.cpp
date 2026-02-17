@@ -15,6 +15,7 @@ void UCoverState::Enter(APlayerCharacter* PlayerCharacter)
 
 	PlayerCharacter->GetCharacterMovement()->bOrientRotationToMovement = false;
 	PlayerCharacter->GetCharacterMovement()->bUseControllerDesiredRotation = false;
+    PlayerCharacter->BP_PlayAudio();
 }
 
 void UCoverState::Exit(APlayerCharacter* PlayerCharacter)

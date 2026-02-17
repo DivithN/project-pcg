@@ -14,6 +14,7 @@ void UFallState::Enter(APlayerCharacter* PlayerCharacter)
 	PlayerCharacter->CurrentPlayerState = EPlayerState::Falling;
 
 	FallStartZ = PlayerCharacter->GetActorLocation().Z;
+	PlayerCharacter->BP_PlayAudio();
 }
 
 void UFallState::Exit(APlayerCharacter* PlayerCharacter)
