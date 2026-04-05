@@ -252,6 +252,9 @@ private:
 	UPROPERTY(EditAnywhere, Category = "Movement")
 	float maxFallHeight = 1000.f;
 
+	UPROPERTY(EditAnywhere, Category = "Movement")
+	float LedgeBackJump = 300.f;
+
 
 	//Ledge
 
@@ -311,6 +314,7 @@ public:
 	float GetLedgeRightJump() const { return LedgeRightJump; }
 
 	float GetMaxFallHeight() const { return maxFallHeight; }
+	float GetLedgeBackJump() const { return LedgeBackJump; }
 
 
 	void CoverRequestOff() { bCoverRequested = false; }

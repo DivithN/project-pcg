@@ -22,6 +22,7 @@ void UJumpState::Enter(APlayerCharacter* PlayerCharacter)
 	{
 		PlayerCharacter->StartLedgeGrabCooldown(0.5f);
 		FVector rightVector = PlayerCharacter->GetActorRightVector();
+		FVector forwardVector = PlayerCharacter->GetActorForwardVector();
 
 		if(PlayerCharacter->MovementInput.X > 0.f)
 		{
@@ -36,6 +37,17 @@ void UJumpState::Enter(APlayerCharacter* PlayerCharacter)
 			Move->bOrientRotationToMovement = false;
 			Move->bUseControllerDesiredRotation = false;
 			PlayerCharacter->LaunchCharacter(FVector(rightVector.X, rightVector.Y, PlayerCharacter->GetLedgeJumpSpeed() / 2), false, true);
+		}
+		else if (PlayerCharacter->MovementInput.Y < 0.f)
+		{
+			forwardVector *= -PlayerCharacter->GetLedgeBackJump();
+			Move->bOrientRotationToMovement = false;
+			Move->bUseControllerDesiredRotation = false;
+			PlayerCharacter->LaunchCharacter(FVector(forwardVector.X, forwardVector.Y, PlayerCharacter->GetLedgeJumpSpeed() / 2), false, true);
+			
+			FRotator currentRotation = PlayerCharacter->GetActorRotation();
+
+			PlayerCharacter->SetActorRotation(FRotator(currentRotation.Pitch, currentRotation.Yaw + 180.f, currentRotation.Roll));
 		}
 		else
 		{
